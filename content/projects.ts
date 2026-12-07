@@ -1320,6 +1320,133 @@ export const projects: Project[] = [
     heroVideo: "/reels/live-cart.mp4",
     heroPoster: "/reels/live-cart.jpg",
   },
+  {
+    slug: "grounds-by-aldar",
+    name: "The Grounds by Aldar",
+    year: "2026",
+    role: "freelance · solo · SEO site + full-stack",
+    blurb: "bilingual pre-launch SEO site for a Dubai off-plan community · client build",
+    tagline: "A registered broker is selling units in The Grounds by Aldar — a 1,081-home Dubai community — before Aldar's own launch. The job: rank for every way people search the project, capture registered-interest leads, and do it in English and Arabic — without ever naming the broker or publishing a single claim the developer hasn't confirmed.",
+    stack: ["Next.js 14 (App Router)", "TypeScript", "Static Export (SSG)", "Schema.org JSON-LD", "Arabic RTL i18n", "Google Apps Script", "Vercel"],
+    tags: ["web"],
+    status: "shipped",
+    problem:
+      "Off-plan property is sold before it exists. The broker needed buyers to find and trust this project in the gap before Aldar's official launch — a window where a dozen near-identical competitor microsites all fight for the same searches. Three constraints made it hard: the broker can never appear on the site (UAE compliance — no name, phone, licence, anywhere), the product isn't launched so almost nothing about the units is officially confirmed, and every page has to exist twice, in English and Arabic, because half the buyers search in each.",
+    why:
+      "Pre-launch real-estate SEO is won on three things: coverage (every brand alias, typology and question people type), trust (structured, fast, schema-rich pages Google can read), and honesty (one wrong 'fact' about an unlaunched home is a legal and reputational liability). Competitors chase coverage and invent the rest — confident spec sheets for homes no one has seen. The bet here was that coverage + verifiable-only content + a genuinely bilingual site would out-rank louder, sloppier microsites.",
+    architecture:
+      "A content-driven static site. Every route is one typed Page object (title, meta, blocks, FAQs, breadcrumbs) living in en.ts / ar.ts, rendered by a single PageTemplate — so 90 static pages share one layout and the content is pure data. Next.js App Router route groups split (en) and (ar); the Arabic tree is a full RTL mirror. Nested dynamic routes give each typology its own page and a /price child (/townhouses/3-bedroom, /townhouses/3-bedroom/price, …), enumerated at build from one typed table. Every page emits Schema.org JSON-LD (Residence, RealEstateAgent, FAQPage, BreadcrumbList, BlogPosting) plus canonical + hreflang tags, and the sitemap is generated from the same content source. The whole thing exports to static HTML and ships on Vercel's CDN. A Google Apps Script gives the non-technical SEO a git-based way to publish blog posts without touching code.",
+    architectureMap: `  search: brand aliases · typologies · questions · AR + EN
+                        │
+                        ▼
+              ┌───────────────────┐
+              │  en.ts / ar.ts    │  one typed Page per route
+              │  (content = data) │
+              └─────────┬─────────┘
+                        │ dict[slug]
+                        ▼
+              ┌───────────────────┐
+   (en) ─────►│   PageTemplate    │◄───── (ar) · RTL mirror
+   route grp  │  blocks · FAQ ·   │       route group
+              │  breadcrumb · CTA │
+              └─────────┬─────────┘
+          ┌─────────────┼───────────────┐
+          ▼             ▼               ▼
+   ┌────────────┐ ┌───────────┐ ┌───────────────┐
+   │ JSON-LD ×5 │ │ canonical │ │ sitemap.xml   │
+   │ + hreflang │ │ + hreflang│ │ from content  │
+   └────────────┘ └───────────┘ └───────────────┘
+                        │
+                        ▼  static export → Vercel CDN
+                90 pages · EN + AR · 0 broker contact`,
+    challenge:
+      "Telling the truth about a product that doesn't exist yet. Competitors published confident spec sheets — maid's rooms, private pools, double-height ceilings, dual kitchens — for homes nobody has walked through. Matching them meant inventing. Not matching them meant thinner pages. The resolution was a single source of truth: Aldar's official Phase-1 data sheet for everything confirmed (typology mix, built-up areas, plot sizes, prices, the 60/40 payment plan), figures triple-checked against independent price lists, and every unverifiable interior claim rewritten to defer to the official floor plans at launch. A later pass scrubbed the inherited pages of exactly these fabrications. The second hard rule — zero broker identity — is enforced in the build itself: contact fields are empty by construction and the output is grepped for any phone, licence or name before every deploy.",
+    challengeStats: [
+      { k: "static pages (EN + AR)", v: "90" },
+      { k: "languages · full RTL mirror", v: "2" },
+      { k: "JSON-LD schema types", v: "5" },
+      { k: "broker-contact strings in output", v: "0" },
+    ],
+    tradeoffs: [
+      "Static export over a server app · a pre-launch marketing site has no logged-in state and must be crawlable and instant, so SSG on a CDN wins. Cost: no server-side lead store — registered-interest submissions post to a form endpoint, not an owned database.",
+      "Content as typed TypeScript over a CMS · type-safety, git history and one render path for 90 pages, with no CMS to host or secure. Cost: non-developers can't edit it — solved for the one recurring need (blog posts) with a Google Apps Script publisher.",
+      "Verifiable-only content over competitor-matching spec sheets · thinner on paper, but every claim survives scrutiny and carries no legal risk on an unlaunched product. The gap is filled with sourced community facts and honest 'confirmed at launch' framing.",
+      "One near-duplicate hub (/twin-villas/) kept and canonicalised to the system page (/villas/4-bedroom) · preserves a high-intent keyword URL without splitting ranking signal.",
+    ],
+    scale:
+      "It's an SEO site, so scale means search coverage and crawl health, not concurrency — what breaks is rankings, not servers. Every page is static HTML on a CDN, so traffic spikes are free. Coverage scales through the content layer: a new typology, alias or question is a data entry that inherits layout, schema, sitemap, canonical and its Arabic mirror automatically.",
+    future:
+      "Drop in Aldar's official CAD floor plans and price-list PDFs the moment they release at launch, replacing the 'confirmed at launch' placeholders. Expand long-tail typology and location pages as search demand sharpens, and add post-launch content around the Dubai Metro Blue Line station timing.",
+    futureMilestones: [
+      { state: "done", label: "90 static pages · EN + AR RTL mirror" },
+      { state: "done", label: "JSON-LD + canonical + hreflang on every page" },
+      { state: "done", label: "per-typology + /price URL architecture" },
+      { state: "done", label: "fabricated-spec scrub · verifiable-only content" },
+      { state: "planned", label: "official CAD floor plans + price PDFs at launch" },
+      { state: "planned", label: "post-launch metro + location long-tail pages" },
+    ],
+    decisions: [
+      {
+        title: "One source of truth, nothing invented",
+        body: "Every number traces to Aldar's Phase-1 data sheet and is cross-checked against independent price lists. Anything about the inside of a home — which no one has seen — defers to the official floor plans at launch rather than guessing, even where competitors state it as fact.",
+      },
+      {
+        title: "Broker-anonymous by construction",
+        body: "The brief forbids any broker identity on the site. Contact fields are empty at the source, not hidden by CSS, and the built output is grepped for any phone number, licence or name before each deploy. Compliance is a build step, not a promise.",
+      },
+      {
+        title: "Content is data, layout is one file",
+        body: "Each route is a typed Page object; a single PageTemplate renders all 90. Adding a page, alias or FAQ is a data edit that inherits schema, breadcrumbs, canonical, sitemap and the Arabic mirror — so coverage scales without touching components.",
+      },
+      {
+        title: "Genuinely bilingual, not translated-on-top",
+        body: "English and Arabic are parallel content trees with a full right-to-left mirror, each with its own hreflang and canonical. Arabic buyers get a native page, not a machine-flipped one, and Google sees two properly-signposted language versions.",
+      },
+    ],
+    outcome:
+      "Live at thegroundsbyaldar.info: 90 static pages across English and a full Arabic RTL mirror, every page carrying Schema.org JSON-LD, canonical and hreflang tags, with registered-interest capture throughout — and not one broker phone number, licence or name anywhere in the output.",
+    brief: {
+      problem: "Rank and capture leads for an off-plan Dubai community before launch — bilingual, and with the broker invisible.",
+      architecture: "90 static pages from one typed content layer and a single template, EN + a full Arabic RTL mirror.",
+      challenge: "Stay truthful about homes nobody has seen while competitors invent spec sheets.",
+      scale: "SEO scale is search coverage, not servers — static HTML on a CDN.",
+      outcome: "Live at thegroundsbyaldar.info, bilingual, schema-rich, with zero broker contact in the output.",
+      decisions: [
+        "Every fact traces to Aldar's data sheet; nothing about the units is invented.",
+        "The broker is kept off the site by build-time checks, not CSS.",
+        "Content is typed data; one template renders all 90 pages.",
+        "English and Arabic are parallel trees with a real RTL mirror.",
+      ],
+    },
+    client: {
+      industry: "Off-plan real-estate marketing",
+      region: "Dubai, UAE",
+      teamSize: "solo build",
+      engagement: "pre-launch sprint",
+      named: true,
+    },
+    heroMetrics: [
+      { k: "static pages · EN + AR", v: "90", accent: "emerald" },
+      { k: "languages · RTL mirror", v: "2", accent: "sky" },
+      { k: "broker-contact leaks", v: "0", accent: "rose" },
+    ],
+    liveUrl: "https://thegroundsbyaldar.info/",
+    liveCta: {
+      badge: "live · in production",
+      title: "Visit the live site",
+      body: "The real pre-launch site, in production now. Open the home page, then switch to Arabic or dig into a typology and its price page.",
+      button: "open thegroundsbyaldar.info",
+      path: "",
+    },
+    shots: [
+      { src: "/shots/grounds-by-aldar/home-hero.png", label: "home · hero · Dubai's first vitality community" },
+      { src: "/shots/grounds-by-aldar/floor-plans.png", label: "floor plans · typology + area matrix (verifiable-only)" },
+      { src: "/shots/grounds-by-aldar/typology-townhouse.png", label: "3-bedroom townhouse · per-typology page" },
+      { src: "/shots/grounds-by-aldar/price-payment-plan.png", label: "price · 60/40 payment-plan breakdown" },
+      { src: "/shots/grounds-by-aldar/master-plan.png", label: "master plan · the community" },
+      { src: "/shots/grounds-by-aldar/arabic-rtl.png", label: "Arabic · full right-to-left mirror" },
+    ],
+  },
 ];
 
 export function getProject(slug: string): Project | undefined {
